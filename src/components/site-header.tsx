@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { MessageCircleIcon } from "lucide-react"
 
+import { MobileNav } from "@/components/mobile-nav"
 import { ThemeCustomizer } from "@/components/theme-customizer"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -28,8 +29,8 @@ const NAV = [
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/70 backdrop-blur-xl">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4 md:px-6">
-        <Logo />
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 md:gap-6 md:px-6">
+        <Logo labelClassName="max-[359px]:hidden" />
         <nav className="hidden items-center gap-1 text-sm md:flex">
           {NAV.map((n) => (
             <Link
@@ -41,12 +42,10 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-1.5">
+        <div className="ml-auto flex items-center gap-1">
           <ThemeCustomizer />
-          <Link href="/docs" className={cn(buttonVariants({ variant: "ghost" }), "md:hidden")}>
-            Docs
-          </Link>
-          <Link href="/dashboard" className={buttonVariants()}>
+          <MobileNav items={NAV} />
+          <Link href="/dashboard" className={cn(buttonVariants(), "ml-1")}>
             Dashboard
           </Link>
         </div>

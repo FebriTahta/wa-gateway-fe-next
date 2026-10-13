@@ -191,10 +191,10 @@ function Hero() {
   return (
     <section className="relative overflow-hidden">
       <div className="bg-grid absolute inset-0 mask-[radial-gradient(ellipse_at_top,black_30%,transparent_70%)]" />
-      <div className="absolute -top-40 left-1/2 h-[500px] w-[900px] -translate-x-1/2 rounded-full bg-linear-to-r from-primary/30 to-brand-2/30 blur-3xl" />
+      <div className="absolute -top-40 left-1/2 h-[360px] w-[600px] -translate-x-1/2 sm:h-[500px] sm:w-[900px] rounded-full bg-linear-to-r from-primary/30 to-brand-2/30 blur-3xl" />
 
-      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pt-20 pb-20 md:px-6 lg:grid-cols-[1fr_1.05fr] lg:pt-28">
-        <div className="space-y-7">
+      <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 pt-12 pb-16 sm:pt-20 sm:pb-20 md:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12 lg:pt-28">
+        <div className="space-y-6 sm:space-y-7">
           <span className="inline-flex items-center gap-2 rounded-full border bg-background/60 px-3 py-1 text-xs font-medium backdrop-blur">
             <span className="relative flex size-2">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-75" />
@@ -202,15 +202,14 @@ function Hero() {
             </span>
             Gratis · Self-hosted · API-first
           </span>
-          <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-            API WhatsApp milik Anda sendiri. <span className="text-gradient">Gratis.</span>
+          <h1 className="text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+            WhatsApp API Anda sendiri. <span className="text-gradient">Rp0 per pesan.</span>
           </h1>
-          <p className="max-w-xl text-lg text-pretty text-muted-foreground">
-            Hubungkan sistem bisnis Anda ke WhatsApp lewat REST API untuk otomatisasi pesan,
-            penjadwalan, notifikasi, hingga chatbot. Tanpa biaya langganan dan tanpa biaya per
-            pesan, karena gateway berjalan mandiri di server Anda.
+          <p className="max-w-xl text-base text-pretty text-muted-foreground sm:text-lg">
+            Kirim notifikasi, pengingat, dan balasan otomatis dari sistem Anda cukup dengan satu
+            request. Tanpa langganan, berjalan di server Anda sendiri.
           </p>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Link href="/docs" className={cn(buttonVariants({ size: "lg" }), "h-11 px-5")}>
               <BookOpenIcon /> Lihat dokumentasi API
             </Link>
@@ -267,11 +266,19 @@ function HeroVisual() {
 function ZeroCostStrip() {
   return (
     <section className="border-y bg-muted/30">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 divide-x divide-y px-4 md:grid-cols-4 md:divide-y-0 md:px-6">
-        {ZERO_COST.map((s) => (
-          <div key={s.label} className="px-4 py-8 text-center">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 md:grid-cols-4 md:px-6">
+        {ZERO_COST.map((s, i) => (
+          <div
+            key={s.label}
+            className={cn(
+              "px-3 py-6 text-center sm:px-4 sm:py-8",
+              i % 2 === 1 && "border-l",
+              i >= 2 && "border-t md:border-t-0",
+              i === 2 && "md:border-l"
+            )}
+          >
             <p className="text-gradient text-3xl font-semibold tracking-tight sm:text-4xl">{s.value}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{s.label}</p>
+            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{s.label}</p>
           </div>
         ))}
       </div>
@@ -291,7 +298,7 @@ function SectionHeading({
   return (
     <div className="mx-auto max-w-2xl space-y-3 text-center">
       <p className="text-sm font-semibold tracking-wide text-primary uppercase">{eyebrow}</p>
-      <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
+      <h2 className="text-2xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
       {children && <p className="text-pretty text-muted-foreground">{children}</p>}
     </div>
   )
@@ -299,8 +306,8 @@ function SectionHeading({
 
 function UseCasesSection() {
   return (
-    <section id="use-case" className="scroll-mt-16 py-24">
-      <div className="mx-auto max-w-6xl space-y-12 px-4 md:px-6">
+    <section id="use-case" className="scroll-mt-16 py-16 md:py-24">
+      <div className="mx-auto max-w-6xl space-y-10 px-4 md:space-y-12 md:px-6">
         <SectionHeading eyebrow="Use case" title="Satu API, banyak otomatisasi bisnis">
           Apa pun yang bisa melakukan HTTP request bisa mengirim dan menerima pesan WhatsApp.
         </SectionHeading>
@@ -325,14 +332,14 @@ function UseCasesSection() {
 
 function IntegrationSection() {
   return (
-    <section id="integrasi" className="scroll-mt-16 border-t bg-muted/30 py-24">
-      <div className="mx-auto max-w-6xl space-y-12 px-4 md:px-6">
+    <section id="integrasi" className="scroll-mt-16 border-t bg-muted/30 py-16 md:py-24">
+      <div className="mx-auto max-w-6xl space-y-10 px-4 md:space-y-12 md:px-6">
         <SectionHeading eyebrow="Integrasi" title="Terhubung ke sistem Anda dalam hitungan menit">
           Tautkan nomor sekali lewat dashboard, lalu semuanya bisa dikendalikan dari kode Anda.
         </SectionHeading>
         <ol className="space-y-6">
           {INTEGRATION_STEPS.map((s, i) => (
-            <li key={s.title} className="grid items-center gap-6 lg:grid-cols-[1fr_1.4fr]">
+            <li key={s.title} className="grid grid-cols-1 items-center gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-6">
               <div className="flex gap-4">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-primary to-brand-2 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/25">
                   {i + 1}
@@ -358,12 +365,12 @@ function IntegrationSection() {
 
 function WhySelfHostedSection() {
   return (
-    <section id="mandiri" className="scroll-mt-16 py-24">
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 md:px-6 lg:grid-cols-[1fr_1.2fr]">
+    <section id="mandiri" className="scroll-mt-16 py-16 md:py-24">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 md:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-12">
         <div className="space-y-6">
           <div className="space-y-3">
             <p className="text-sm font-semibold tracking-wide text-primary uppercase">Mandiri</p>
-            <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+            <h2 className="text-2xl font-semibold tracking-tight text-balance sm:text-4xl">
               Gateway Anda, aturan Anda.
             </h2>
             <p className="text-muted-foreground">
@@ -388,25 +395,25 @@ function WhySelfHostedSection() {
         </div>
 
         <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
-          <table className="w-full text-sm">
+          <table className="w-full text-xs sm:text-sm">
             <thead>
               <tr className="border-b bg-muted/40 text-left">
-                <th className="px-4 py-3 font-medium text-muted-foreground" />
-                <th className="px-4 py-3 font-semibold text-primary">WA Gateway</th>
-                <th className="px-4 py-3 font-medium text-muted-foreground">Layanan berbayar</th>
+                <th className="px-3 py-2.5 sm:px-4 sm:py-3 font-medium text-muted-foreground" />
+                <th className="px-3 py-2.5 sm:px-4 sm:py-3 font-semibold text-primary">WA Gateway</th>
+                <th className="px-3 py-2.5 sm:px-4 sm:py-3 font-medium text-muted-foreground">Layanan berbayar</th>
               </tr>
             </thead>
             <tbody className="divide-y">
               {COMPARISON.map(([label, ours, theirs]) => (
                 <tr key={label}>
-                  <td className="px-4 py-3 text-muted-foreground">{label}</td>
-                  <td className="px-4 py-3 font-medium">
+                  <td className="px-3 py-2.5 sm:px-4 sm:py-3 text-muted-foreground">{label}</td>
+                  <td className="px-3 py-2.5 sm:px-4 sm:py-3 font-medium">
                     <span className="flex items-center gap-1.5">
                       <CheckIcon className="size-4 shrink-0 text-primary" />
                       {ours}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-muted-foreground">
+                  <td className="px-3 py-2.5 sm:px-4 sm:py-3 text-muted-foreground">
                     <span className="flex items-center gap-1.5">
                       <XIcon className="size-4 shrink-0 opacity-50" />
                       {theirs}
@@ -424,8 +431,8 @@ function WhySelfHostedSection() {
 
 function FeaturesSection() {
   return (
-    <section id="fitur" className="scroll-mt-16 border-t bg-muted/30 py-24">
-      <div className="mx-auto max-w-6xl space-y-12 px-4 md:px-6">
+    <section id="fitur" className="scroll-mt-16 border-t bg-muted/30 py-16 md:py-24">
+      <div className="mx-auto max-w-6xl space-y-10 px-4 md:space-y-12 md:px-6">
         <SectionHeading eyebrow="Fitur" title="Semua yang dibutuhkan untuk mulai" />
         <div className="grid gap-px overflow-hidden rounded-2xl border bg-border sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f) => (
@@ -443,18 +450,18 @@ function FeaturesSection() {
 
 function CtaSection() {
   return (
-    <section className="px-4 py-24 md:px-6">
-      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-linear-to-br from-primary to-brand-2 px-6 py-16 text-center text-primary-foreground shadow-2xl shadow-primary/20">
+    <section className="px-4 py-16 md:px-6 md:py-24">
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-linear-to-br from-primary to-brand-2 px-5 py-12 sm:px-6 sm:py-16 text-center text-primary-foreground shadow-2xl shadow-primary/20">
         <div className="bg-grid absolute inset-0 opacity-30" />
         <div className="relative space-y-6">
-          <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+          <h2 className="text-2xl font-semibold tracking-tight text-balance sm:text-4xl">
             Mulai otomatisasi WhatsApp bisnis Anda hari ini.
           </h2>
           <p className="mx-auto max-w-xl opacity-90">
             Tautkan nomor, panggil API, dan biarkan sistem Anda yang bekerja. Gratis, tanpa batas
             paket.
           </p>
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
             <Link
               href="/dashboard"
               className={cn(
