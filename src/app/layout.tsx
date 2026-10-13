@@ -16,13 +16,32 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const DESCRIPTION =
+  "Kirim notifikasi, pengingat, dan balasan otomatis WhatsApp dari sistem Anda lewat REST API. Tanpa langganan, Rp0 per pesan, berjalan di server Anda sendiri.";
+
 export const metadata: Metadata = {
+  // Share previews need absolute image URLs, so this must be the public domain in production.
+  metadataBase: new URL(SITE_URL),
+  applicationName: "WA Gateway",
   title: {
     default: "WA Gateway · API WhatsApp gratis & mandiri",
     template: "%s · WA Gateway",
   },
-  description:
-    "Hubungkan sistem bisnis Anda ke WhatsApp lewat REST API untuk otomatisasi pesan, penjadwalan, dan chatbot. Gratis, berjalan di server Anda sendiri.",
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: "WA Gateway",
+    title: "WA Gateway · API WhatsApp gratis & mandiri",
+    description: DESCRIPTION,
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "WA Gateway · API WhatsApp gratis & mandiri",
+    description: DESCRIPTION,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
