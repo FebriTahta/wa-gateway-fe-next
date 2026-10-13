@@ -69,7 +69,7 @@ export function ConnectPanel({ state, online }: { state: WAState | null; online:
       <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
         <header className="mb-6 flex flex-wrap items-end justify-between gap-3 sm:mb-8">
           <div className="min-w-0 space-y-1">
-            <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Tautkan WhatsApp</h1>
+            <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Tautkan / Hubungkan WhatsApp</h1>
             <p className="text-sm text-muted-foreground">
               Setelah terhubung, pesan baru akan muncul sebagai room di Inbox.
             </p>
@@ -327,7 +327,7 @@ function CodeMethod() {
   )
 }
 
-const noopSubscribe = () => () => {}
+const noopSubscribe = () => () => { }
 
 /** Shown when the SSE stream can't be opened: lists what to check on a real server. */
 function BackendOffline() {
