@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation"
 import { BookOpenIcon, CpuIcon, InboxIcon, Loader2Icon, LogOutIcon, MegaphoneIcon } from "lucide-react"
 import { toast } from "sonner"
 
-import { StatusBadge } from "@/components/connection-card"
+import { StatusBadge } from "@/components/connect-panel"
 import { Logo } from "@/components/site-header"
 import { ThemeCustomizer } from "@/components/theme-customizer"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -29,10 +29,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex h-svh flex-col">
-      <header className="flex h-14 shrink-0 items-center gap-3 border-b bg-background/70 px-4 backdrop-blur-xl md:px-6">
-        <Logo />
+      <header className="flex h-14 shrink-0 items-center gap-2 border-b bg-background/70 px-3 backdrop-blur-xl sm:gap-3 md:px-6">
+        <Logo labelClassName="hidden sm:inline" />
         {menu.length > 1 && (
-          <nav className="ml-2 flex items-center gap-1 rounded-lg bg-muted p-1">
+          <nav className="flex min-w-0 items-center gap-1 rounded-lg bg-muted p-1 sm:ml-2">
             {menu.map((m) => (
               <Link
                 key={m.href}
@@ -48,8 +48,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
         )}
-        <div className="ml-auto flex items-center gap-1.5">
-          <StatusBadge status={online ? state?.status : undefined} />
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
+          <span className="hidden sm:inline-flex">
+            <StatusBadge status={online ? state?.status : undefined} />
+          </span>
+          <StatusDot status={online ? state?.status : undefined} />
           <Link
             href="/docs"
             className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}
@@ -63,6 +66,22 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       </header>
       <main className="relative min-h-0 flex-1">{children}</main>
     </div>
+  )
+}
+
+/** Compact status indicator for narrow screens, where the text badge doesn't fit. */
+function StatusDot({ status }: { status?: WAState["status"] }) {
+  const color =
+    status === "connected"
+      ? "bg-primary"
+      : status === "qr" || status === "connecting"
+        ? "bg-amber-500"
+        : "bg-destructive"
+  const label = status ? `Status: ${status}` : "Backend offline"
+  return (
+    <span role="img" aria-label={label} title={label} className="flex size-8 items-center justify-center sm:hidden">
+      <span className={cn("size-2.5 rounded-full", color, status === "connected" && "animate-pulse")} />
+    </span>
   )
 }
 

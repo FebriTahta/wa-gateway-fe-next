@@ -5,13 +5,13 @@ import { ThemeCustomizer } from "@/components/theme-customizer"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, labelClassName }: { className?: string; labelClassName?: string }) {
   return (
     <Link href="/" className={cn("flex items-center gap-2.5 font-semibold", className)}>
-      <span className="flex size-8 items-center justify-center rounded-lg bg-linear-to-br from-primary to-brand-2 text-primary-foreground shadow-md shadow-primary/30">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-primary to-brand-2 text-primary-foreground shadow-md shadow-primary/30">
         <MessageCircleIcon className="size-4.5" />
       </span>
-      <span className="tracking-tight">
+      <span className={cn("tracking-tight", labelClassName)}>
         WA<span className="text-muted-foreground">·</span>Gateway
       </span>
     </Link>
