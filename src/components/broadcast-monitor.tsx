@@ -7,6 +7,7 @@ import {
   CopyIcon,
   Loader2Icon,
   MegaphoneIcon,
+  PaperclipIcon,
   PauseIcon,
   PlayIcon,
   RotateCcwIcon,
@@ -25,7 +26,7 @@ import {
   type Recipient,
   type RecipientStatus,
 } from "@/lib/api"
-import { formatDuration } from "@/lib/broadcast"
+import { formatBytes, formatDuration } from "@/lib/broadcast"
 import { cn } from "@/lib/utils"
 
 const STATUS: Record<BroadcastStatus, { label: string; className: string }> = {
@@ -129,7 +130,14 @@ export function BroadcastMonitor({
                 {dateFmt.format(new Date(b.createdAt))}
               </span>
             </div>
-            <p className="line-clamp-2 text-sm whitespace-pre-wrap">{b.message}</p>
+            {b.attachment && (
+              <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <PaperclipIcon className="size-3.5 shrink-0" />
+                <span className="truncate">{b.attachment.name}</span>
+                <span className="shrink-0">· {formatBytes(b.attachment.size)}</span>
+              </p>
+            )}
+            {b.message && <p className="line-clamp-2 text-sm whitespace-pre-wrap">{b.message}</p>}
           </div>
           {active && (
             <div className="flex gap-1.5">
@@ -304,7 +312,10 @@ export function BroadcastHistory({
             )}
           >
             <StatusPill status={b.status} />
-            <span className="min-w-0 flex-1 truncate text-sm">{b.message}</span>
+            <span className="flex min-w-0 flex-1 items-center gap-1.5 text-sm">
+              {b.attachment && <PaperclipIcon className="size-3.5 shrink-0 text-muted-foreground" />}
+              <span className="truncate">{b.message || b.attachment?.name}</span>
+            </span>
             <span className="shrink-0 text-xs text-muted-foreground">
               {b.sent + b.failed}/{b.total}
             </span>

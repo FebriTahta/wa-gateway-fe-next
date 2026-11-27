@@ -38,9 +38,22 @@ export interface BroadcastSettings {
 export type BroadcastStatus = "running" | "paused" | "done" | "cancelled"
 export type RecipientStatus = "pending" | "sent" | "failed"
 
+/** Must match MaxAttachmentBytes in the backend. */
+export const MAX_ATTACHMENT_BYTES = 64 * 1024 * 1024
+
+export interface Attachment {
+  name: string
+  mimeType: string
+  size: number
+  /** How WhatsApp shows it; unsupported formats are sent as documents. */
+  kind: "image" | "video" | "audio" | "document"
+}
+
 export interface Broadcast {
   id: string
   message: string
+  /** File sent to every recipient, with the message as its caption. */
+  attachment?: Attachment
   settings: BroadcastSettings
   status: BroadcastStatus
   note?: string
@@ -76,7 +89,11 @@ export interface BroadcastEvent {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
     ...init,
-    headers: { "Content-Type": "application/json", ...init?.headers },
+    // FormData bodies need the browser to set the multipart boundary itself.
+    headers:
+      init?.body instanceof FormData
+        ? init.headers
+        : { "Content-Type": "application/json", ...init?.headers },
   })
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
@@ -107,11 +124,19 @@ export const api = {
     body: {
       to?: string[]
       recipients?: { to: string; vars?: Record<string, string> }[]
-      /** Template: {var}, {var:default}, {a|b} spintax. */
+      /** Template: {var}, {var:default}, {a|b} spintax. Used as the caption with a file. */
       message: string
-    } & BroadcastSettings
-  ) =>
-    request<BroadcastDetail>("/api/broadcasts", { method: "POST", body: JSON.stringify(body) }),
+    } & BroadcastSettings,
+    file?: File | null
+  ) => {
+    if (!file) {
+      return request<BroadcastDetail>("/api/broadcasts", { method: "POST", body: JSON.stringify(body) })
+    }
+    const form = new FormData()
+    form.append("data", JSON.stringify(body))
+    form.append("file", file)
+    return request<BroadcastDetail>("/api/broadcasts", { method: "POST", body: form })
+  },
   controlBroadcast: (id: string, action: "pause" | "resume" | "cancel") =>
     request<Broadcast>(`/api/broadcasts/${id}/${action}`, { method: "POST" }),
   eventsUrl: () => `${API_URL}/api/events`,

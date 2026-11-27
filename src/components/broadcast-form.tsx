@@ -1,11 +1,16 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import {
   BracesIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   ClipboardPasteIcon,
+  FileAudioIcon,
+  FileIcon,
+  FileVideoIcon,
+  PaperclipIcon,
+  XIcon,
   ShuffleIcon,
   Loader2Icon,
   RocketIcon,
@@ -17,9 +22,16 @@ import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { api, type BroadcastDetail, type BroadcastSettings } from "@/lib/api"
+import {
+  api,
+  MAX_ATTACHMENT_BYTES,
+  type Attachment,
+  type BroadcastDetail,
+  type BroadcastSettings,
+} from "@/lib/api"
 import {
   estimateSeconds,
+  formatBytes,
   formatDuration,
   parseRecipients,
   PRESETS,
@@ -44,6 +56,7 @@ export function BroadcastForm({
   onStarted: (b: BroadcastDetail) => void
 }) {
   const [message, setMessage] = useState("")
+  const [file, setFile] = useState<File | null>(null)
   const [settings, setSettings] = useState<BroadcastSettings>(PRESETS[0].settings)
   const [restEnabled, setRestEnabled] = useState(true)
   const [confirming, setConfirming] = useState(false)
@@ -77,7 +90,7 @@ export function BroadcastForm({
     !busy &&
     !starting &&
     count > 0 &&
-    message.trim() &&
+    (message.trim() || file) &&
     !settingsError &&
     unknownVars.length === 0
 
@@ -93,7 +106,7 @@ export function BroadcastForm({
     }
     setStarting(true)
     try {
-      const b = await api.startBroadcast({ recipients: parsed.recipients, message, ...effective })
+      const b = await api.startBroadcast({ recipients: parsed.recipients, message, ...effective }, file)
       toast.success(`Broadcast dimulai ke ${b.total} nomor`)
       setConfirming(false)
       onStarted(b)
@@ -180,6 +193,14 @@ export function BroadcastForm({
         </p>
       </div>
 
+      <AttachmentPicker
+        file={file}
+        onChange={(f) => {
+          setFile(f)
+          setConfirming(false)
+        }}
+      />
+
       <MessageComposer
         message={message}
         onChange={(v) => {
@@ -187,6 +208,7 @@ export function BroadcastForm({
           setConfirming(false)
         }}
         parsed={parsed}
+        file={file}
       />
 
       {/* Pacing */}
@@ -296,7 +318,9 @@ export function BroadcastForm({
         onClick={start}
       >
         {starting ? <Loader2Icon className="animate-spin" /> : <RocketIcon />}
-        {unknownVars.length > 0
+        {starting && file
+          ? "Mengunggah file…"
+          : unknownVars.length > 0
           ? "Perbaiki variabel yang tidak dikenal"
           : confirming
           ? `Yakin? Kirim ke ${count} nomor`
@@ -310,15 +334,124 @@ export function BroadcastForm({
   )
 }
 
+/** Mirrors attachmentKind in the backend. */
+function fileKind(file: File): Attachment["kind"] {
+  if (["image/jpeg", "image/png"].includes(file.type)) return "image"
+  if (["video/mp4", "video/3gpp"].includes(file.type)) return "video"
+  if (["audio/ogg", "audio/mpeg", "audio/mp4", "audio/aac", "audio/amr"].includes(file.type)) return "audio"
+  return "document"
+}
+
+const KIND_LABEL: Record<Attachment["kind"], string> = {
+  image: "Gambar",
+  video: "Video",
+  audio: "Audio",
+  document: "Dokumen",
+}
+
+function useObjectURL(file: File | null) {
+  const url = useMemo(() => (file && fileKind(file) === "image" ? URL.createObjectURL(file) : null), [file])
+  useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url])
+  return url
+}
+
+function KindIcon({ kind, className }: { kind: Attachment["kind"]; className?: string }) {
+  const Icon = kind === "video" ? FileVideoIcon : kind === "audio" ? FileAudioIcon : FileIcon
+  return <Icon className={className} />
+}
+
+function AttachmentPicker({ file, onChange }: { file: File | null; onChange: (f: File | null) => void }) {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [dragging, setDragging] = useState(false)
+  const thumb = useObjectURL(file)
+
+  function pick(f: File | undefined) {
+    if (!f) return
+    if (f.size > MAX_ATTACHMENT_BYTES) {
+      toast.error(`Ukuran file maksimal ${MAX_ATTACHMENT_BYTES / 1024 / 1024} MB`)
+      return
+    }
+    onChange(f)
+  }
+
+  return (
+    <div className="space-y-2">
+      <span className="text-sm font-medium">
+        Lampiran <span className="font-normal text-muted-foreground">(opsional)</span>
+      </span>
+      <input
+        ref={inputRef}
+        type="file"
+        className="hidden"
+        accept="image/jpeg,image/png,video/mp4,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,.zip"
+        onChange={(e) => {
+          pick(e.target.files?.[0])
+          e.target.value = ""
+        }}
+      />
+      {file ? (
+        <div className="flex items-center gap-3 rounded-xl border bg-background p-2.5">
+          {thumb ? (
+            // eslint-disable-next-line @next/next/no-img-element -- local blob preview
+            <img src={thumb} alt="" className="size-12 shrink-0 rounded-lg object-cover" />
+          ) : (
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-muted">
+              <KindIcon kind={fileKind(file)} className="size-5 text-muted-foreground" />
+            </div>
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium">{file.name}</p>
+            <p className="text-xs text-muted-foreground">
+              {KIND_LABEL[fileKind(file)]} · {formatBytes(file.size)}
+            </p>
+          </div>
+          <Button variant="ghost" size="icon-xs" aria-label="Hapus lampiran" onClick={() => onChange(null)}>
+            <XIcon />
+          </Button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          onDragOver={(e) => {
+            e.preventDefault()
+            setDragging(true)
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault()
+            setDragging(false)
+            pick(e.dataTransfer.files[0])
+          }}
+          className={cn(
+            "flex w-full items-center justify-center gap-2 rounded-xl border border-dashed bg-background px-3 py-4 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary",
+            dragging && "border-primary bg-primary/5 text-primary"
+          )}
+        >
+          <PaperclipIcon className="size-4" />
+          Pilih atau seret gambar, video, atau dokumen (maks. {MAX_ATTACHMENT_BYTES / 1024 / 1024} MB)
+        </button>
+      )}
+      <p className="text-xs text-muted-foreground">
+        File yang sama dikirim ke semua penerima, dengan pesan di bawah sebagai caption dalam satu
+        bubble. Format selain JPG/PNG/MP4 dikirim sebagai dokumen.
+      </p>
+    </div>
+  )
+}
+
 function MessageComposer({
   message,
   onChange,
   parsed,
+  file,
 }: {
   message: string
   onChange: (v: string) => void
   parsed: ParsedRecipients
+  file: File | null
 }) {
+  const thumb = useObjectURL(file)
   const ref = useRef<HTMLTextAreaElement>(null)
   const [previewIndex, setPreviewIndex] = useState(0)
   const [seed, setSeed] = useState(0)
@@ -361,7 +494,13 @@ function MessageComposer({
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <label htmlFor="bc-msg" className="text-sm font-medium">
-          Pesan
+          {file ? (
+            <>
+              Caption <span className="font-normal text-muted-foreground">(opsional)</span>
+            </>
+          ) : (
+            "Pesan"
+          )}
         </label>
         <span className="text-xs text-muted-foreground">{message.length} karakter</span>
       </div>
@@ -416,7 +555,13 @@ function MessageComposer({
         </p>
       ))}
 
-      {preview && (
+      {file && fileKind(file) === "audio" && message.trim() && (
+        <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
+          Audio tidak mendukung caption, jadi teks dikirim sebagai pesan terpisah setelah audio.
+        </p>
+      )}
+
+      {(preview || file) && (
         <div className="space-y-2 rounded-xl bg-muted/50 p-3">
           <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <span className="truncate">
@@ -452,8 +597,24 @@ function MessageComposer({
             </div>
           </div>
           <div className="flex justify-end">
-            <div className="max-w-[90%] rounded-2xl rounded-tr-md bg-primary px-3.5 py-2 text-sm whitespace-pre-wrap text-primary-foreground shadow-sm">
-              {preview}
+            <div className="max-w-[90%] overflow-hidden rounded-2xl rounded-tr-md bg-primary text-sm text-primary-foreground shadow-sm">
+              {file &&
+                (thumb ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- local blob preview
+                  <img src={thumb} alt="" className="max-h-64 w-full rounded-[14px] object-cover p-1 pb-0" />
+                ) : (
+                  <div className="m-1 mb-0 flex items-center gap-2.5 rounded-xl bg-black/10 px-3 py-2.5">
+                    <KindIcon kind={fileKind(file)} className="size-6 shrink-0" />
+                    <div className="min-w-0">
+                      <p className="truncate font-medium">{file.name}</p>
+                      <p className="text-xs opacity-80">
+                        {KIND_LABEL[fileKind(file)]} · {formatBytes(file.size)}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              {preview && <p className="px-3.5 py-2 whitespace-pre-wrap">{preview}</p>}
+              {!preview && <div className="h-1" />}
             </div>
           </div>
         </div>

@@ -224,6 +224,13 @@ const ENDPOINTS: Endpoint[] = [
         Mengirim satu pesan ke banyak nomor secara bertahap di server (tetap berjalan walau
         klien terputus). Nomor duplikat dibuang, nomor tidak valid langsung ditandai gagal. Hanya
         satu broadcast yang boleh aktif. Progres dikirim lewat event <code>broadcast</code>.
+        <br />
+        <br />
+        Untuk melampirkan file (gambar, video, atau dokumen, maks. 64 MB), kirim{" "}
+        <code>multipart/form-data</code> dengan field <code>data</code> berisi JSON di bawah dan
+        field <code>file</code>. File diunggah sekali ke WhatsApp lalu dikirim ke semua penerima
+        dengan <code>message</code> sebagai caption dalam satu bubble. JPG/PNG dikirim sebagai
+        gambar, MP4 sebagai video, format lain sebagai dokumen.
       </>
     ),
     body: [
@@ -237,7 +244,7 @@ const ENDPOINTS: Endpoint[] = [
         name: "message",
         type: "string",
         required: true,
-        desc: "Template pesan: {nama}, {nama:default}, dan spintax {Halo|Hai}. Lihat bagian Personalisasi.",
+        desc: "Template pesan: {nama}, {nama:default}, dan spintax {Halo|Hai}. Lihat bagian Personalisasi. Boleh kosong bila ada file; dengan file, teks ini menjadi caption.",
       },
       { name: "delayMin", type: "integer", required: true, desc: "Delay minimum antar pesan (detik, ≥ 1)." },
       { name: "delayMax", type: "integer", required: true, desc: "Delay maksimum (detik). Delay diacak di antara min dan max." },
