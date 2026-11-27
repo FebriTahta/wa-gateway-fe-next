@@ -20,7 +20,7 @@ export default function BroadcastPage() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto grid max-w-7xl gap-6 p-3 md:p-6 lg:grid-cols-[minmax(0,440px)_1fr]">
+      <div className="mx-auto grid max-w-7xl gap-6 p-3 md:p-6 lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)]">
         <BroadcastForm
           recipientsText={recipientsText}
           onRecipientsTextChange={setRecipientsText}
@@ -32,7 +32,7 @@ export default function BroadcastPage() {
           }}
         />
 
-        <div className="flex min-h-0 flex-col gap-4 lg:h-[calc(100svh-3.5rem-3rem)]">
+        <div className="flex min-h-0 min-w-0 flex-col gap-4 lg:h-[calc(100svh-3.5rem-3rem)]">
           {selected && (
             <BroadcastMonitor
               key={selected.id}

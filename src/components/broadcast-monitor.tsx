@@ -133,7 +133,7 @@ export function BroadcastMonitor({
             {b.attachment && (
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <PaperclipIcon className="size-3.5 shrink-0" />
-                <span className="truncate">{b.attachment.name}</span>
+                <span className="min-w-0 truncate">{b.attachment.name}</span>
                 <span className="shrink-0">· {formatBytes(b.attachment.size)}</span>
               </p>
             )}
@@ -314,7 +314,7 @@ export function BroadcastHistory({
             <StatusPill status={b.status} />
             <span className="flex min-w-0 flex-1 items-center gap-1.5 text-sm">
               {b.attachment && <PaperclipIcon className="size-3.5 shrink-0 text-muted-foreground" />}
-              <span className="truncate">{b.message || b.attachment?.name}</span>
+              <span className="min-w-0 truncate">{b.message || b.attachment?.name}</span>
             </span>
             <span className="shrink-0 text-xs text-muted-foreground">
               {b.sent + b.failed}/{b.total}
